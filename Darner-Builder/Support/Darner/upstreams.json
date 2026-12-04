@@ -1,0 +1,9 @@
+[
+  {
+    "name": "Darner",
+    "testedCommit": "47d21cd3b9196f0d476217b954a10aa12f2bc726",
+    "branch": "main",
+    "repository": "https://git.gtahub.st/TrustNo1/Darner.git",
+    "license": "GPL-3.0-or-later; see upstream LICENSE and file-specific exceptions"
+  }
+]

@@ -1,5 +1,18 @@
 # Experimental Runtime Launchers
 
+**Standalone Darner Builder:** portable EXE, inspectable folder ZIP, local source
+builds, native shader-preload window, and GitHub launcher updates. See the
+[Darner installation and release guide](Darner-Builder/README.md). This is a
+separate package from the four-launcher bundle below; no game files or Darner
+engine binaries are included.
+
+**[Download Darner Builder EXE](https://github.com/thyaguster/experimental-runtime-launchers/releases/download/darner-v0.1.0/darner-builder-0.1.0-win-x64.exe)** · **[Portable folder ZIP](https://github.com/thyaguster/experimental-runtime-launchers/releases/download/darner-v0.1.0/darner-builder-0.1.0-win-x64.zip)** · [Darner release and checksums](https://github.com/thyaguster/experimental-runtime-launchers/releases/tag/darner-v0.1.0)
+
+Open the EXE, or extract the folder ZIP and open **Darner Builder.exe**. Choose
+an empty project data folder on any drive, check **Prerequisites**, then select
+**Restore source** and **Build engine**. No .NET installation is needed to open
+the launcher; native Darner builds require the developer tools listed in setup.
+
 ## Install on Windows x64
 
 **[Download the launcher ZIP (about 191 MB)](https://github.com/thyaguster/experimental-runtime-launchers/releases/download/v0.1.0-alpha.3/experimental-runtime-launchers-0.1.0-alpha.3-win-x64.zip)** · **[Open the release page](https://github.com/thyaguster/experimental-runtime-launchers/releases/tag/v0.1.0-alpha.3)** · [All releases](https://github.com/thyaguster/experimental-runtime-launchers/releases)

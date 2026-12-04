@@ -1,0 +1,5 @@
+Darner Builder is an unofficial experimental launcher/integration released under GPL-3.0-or-later.
+Corresponding source and build instructions accompany every release at https://github.com/thyaguster/experimental-runtime-launchers .
+Darner upstream: https://git.gtahub.st/TrustNo1/Darner . No Darner engine or game content is bundled.
+The self-contained .NET runtime has separate notices in the adjacent runtime-notices folder.
+No warranty. No affiliation or endorsement by upstream maintainers or game/platform vendors.
