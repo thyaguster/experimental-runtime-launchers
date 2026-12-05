@@ -22,7 +22,7 @@ try {
         catch { if ($attempt -eq 9) {throw}; Start-Sleep -Milliseconds 500 }
     }
     if (-not $installed) {throw 'Launcher replacement failed.'}
-    try {Start-Process -FilePath $Target -WorkingDirectory $base -WindowStyle Hidden -ErrorAction Stop}
+    try {Start-Process -FilePath $Target -WorkingDirectory $base -WindowStyle Normal -ErrorAction Stop}
     catch { [IO.File]::Replace($previous,$Target,$null); throw }
     'Launcher updated; previous executable retained next to it.' | Set-Content -LiteralPath (Join-Path $base 'launcher-update.log')
 } catch {

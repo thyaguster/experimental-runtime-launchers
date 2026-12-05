@@ -124,5 +124,5 @@ try {
 } finally {
     if ($form) {$form.Close(); $form.Dispose()}
     if ($guard) {$guard.Dispose()}
-    if (-not $NoRestart) {Start-Process -FilePath $LauncherExe -WorkingDirectory $base -WindowStyle Hidden}
+    if (-not $NoRestart) {Start-Process -FilePath $LauncherExe -WorkingDirectory $base -WindowStyle Normal}
 }
