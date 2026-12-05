@@ -6,7 +6,7 @@ builds, native shader-preload window, and GitHub launcher updates. See the
 separate package from the four-launcher bundle below; no game files or Darner
 engine binaries are included.
 
-**[Download Darner Builder EXE](https://github.com/thyaguster/experimental-runtime-launchers/releases/download/darner-v0.1.1/darner-builder-0.1.1-win-x64.exe)** · **[Portable folder ZIP](https://github.com/thyaguster/experimental-runtime-launchers/releases/download/darner-v0.1.1/darner-builder-0.1.1-win-x64.zip)** · [Darner release and checksums](https://github.com/thyaguster/experimental-runtime-launchers/releases/tag/darner-v0.1.1)
+**[Download Darner Builder EXE](https://github.com/thyaguster/experimental-runtime-launchers/releases/download/darner-v0.1.2/darner-builder-0.1.2-win-x64.exe)** · **[Portable folder ZIP](https://github.com/thyaguster/experimental-runtime-launchers/releases/download/darner-v0.1.2/darner-builder-0.1.2-win-x64.zip)** · [Darner release and checksums](https://github.com/thyaguster/experimental-runtime-launchers/releases/tag/darner-v0.1.2)
 
 Open the EXE, or extract the folder ZIP and open **Darner Builder.exe**. Choose
 an empty project data folder on any drive, check **Prerequisites**, then select

@@ -1,4 +1,4 @@
-param([string]$Version='0.1.1',[string]$OutputRoot=(Join-Path $PSScriptRoot 'artifacts'),[string]$Dotnet='dotnet')
+param([string]$Version='0.1.2',[string]$OutputRoot=(Join-Path $PSScriptRoot 'artifacts'),[string]$Dotnet='dotnet')
 $ErrorActionPreference='Stop'
 if ($Version -notmatch '^\d+\.\d+\.\d+$') {throw 'Use a three-part numeric version.'}
 $root=$PSScriptRoot
@@ -34,6 +34,7 @@ $sources+=@(Get-ChildItem -LiteralPath $notices -File | ForEach-Object {'Support
 $sources+=@(Get-ChildItem -LiteralPath (Join-Path $root 'Support\licenses') -File | ForEach-Object {'Support/licenses/'+$_.Name})
 $sources+=@('tests/Test-LauncherReplacement.ps1')
 $sources+=@('tests/Test-ProjectMove.ps1')
+$sources+=@('tests/Test-EngineInstall.ps1')
 $sources+=@('docs/images/launcher.png','docs/images/first-time-setup.png')
 foreach ($file in $sources) {
     $item=Get-Item -LiteralPath (Join-Path $root $file) -Force
@@ -62,6 +63,9 @@ Copy-Item -LiteralPath (Join-Path $test 'verification.txt') -Destination (Join-P
 $migrationReport=@(& (Join-Path $root 'tests\Test-ProjectMove.ps1') -OutputRoot $work)
 $migrationReport | Write-Output
 $migrationReport | Where-Object {$_ -like 'PASS:*'} | Add-Content -LiteralPath (Join-Path $OutputRoot 'verification.txt')
+$installReport=@(& (Join-Path $root 'tests\Test-EngineInstall.ps1') -OutputRoot $work)
+$installReport | Write-Output
+$installReport | Where-Object {$_ -like 'PASS:*'} | Add-Content -LiteralPath (Join-Path $OutputRoot 'verification.txt')
 $folder=Join-Path $work 'portable-folder'
 New-Item -ItemType Directory -Path $folder -Force | Out-Null
 Copy-Item -LiteralPath $binary -Destination $folder

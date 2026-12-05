@@ -99,7 +99,7 @@ previous EXE. Startup failures after process creation can require manual rollbac
 Install the **.NET 10 SDK** and run:
 
 ```powershell
-.\Build-Package.ps1 -Version 0.1.1 -OutputRoot E:\DarnerRelease
+.\Build-Package.ps1 -Version 0.1.2 -OutputRoot E:\DarnerRelease
 ```
 
 This builds the portable EXE, tests a clean package with synthetic data (including
@@ -108,7 +108,7 @@ ZIP, matching source ZIP and `SHA256SUMS.txt`. No upstream source/build is neede
 to build the launcher. Only allowlisted source/scripts and fresh compiler output
 are packaged; personal runtime directories are excluded.
 
-Publish all four assets together from the matching source tag `darner-v0.1.1`.
+Publish all four assets together from the matching source tag `darner-v0.1.2`.
 Mark experimental releases as pre-releases. The dedicated GitHub Actions workflow
 builds the package and creates a **draft** release for review. Draft releases are
 not offered by OTA. No external build/upload is performed by running the launcher.

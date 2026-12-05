@@ -18,7 +18,7 @@ jobs:
       - name: Build and verify portable assets
         shell: powershell
         run: |
-          $version='0.1.1'
+          $version='0.1.2'
           if ($env:GITHUB_REF_TYPE -eq 'tag') { $version=$env:GITHUB_REF_NAME -replace '^darner-v','' }
           .\Darner-Builder\Build-Package.ps1 -Version $version -OutputRoot "$env:RUNNER_TEMP\darner-release"
       - uses: actions/upload-artifact@v4

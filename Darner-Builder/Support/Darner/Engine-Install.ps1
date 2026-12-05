@@ -39,7 +39,7 @@ function Publish-Engine([string]$Workspace, [string]$Binary, [string]$Commit, [b
     # only: never execute or follow arbitrary paths from an upstream script.
     $modern=$false
     $preset=$null
-    foreach ($script in @('play-nvidia.ps1','play-foxhound.ps1','play.ps1')) {
+    foreach ($script in @('build-darner.ps1','play-nvidia.ps1','play-foxhound.ps1','play.ps1')) {
     $scriptPath=Join-Path $Workspace "Source\scripts\$script"
     if (-not (Test-Path -LiteralPath $scriptPath -PathType Leaf)) { continue }
     $tokens=$null; $errors=$null
