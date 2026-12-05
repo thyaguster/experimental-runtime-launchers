@@ -44,6 +44,15 @@ its asset policy. This builder does not locate or download games.
 
 ## Portable layout and inspection
 
+Use **Folders / paths** in the main launcher to reach game, project-data and
+engine paths at any time. To relocate project data, Browse to an empty destination
+and choose **Apply folder**. After confirmation the launcher closes, moves source,
+engines, compiler files, caches, logs and saves, then reopens at the new location.
+Same-drive moves avoid a second full copy; cross-drive copies are verified before
+the original data is removed. Folder changes are blocked during active tasks.
+Occupied destinations and project trees containing links are refused. First-run
+setup remains a shortcut for choosing the initial location.
+
 The EXE contains this launcher's support scripts. On first run it writes them
 beside itself under `Support/VERSION/`; the ZIP supplies the same files already
 extracted for inspection. Altered support scripts are detected; use a fresh
@@ -90,7 +99,7 @@ previous EXE. Startup failures after process creation can require manual rollbac
 Install the **.NET 10 SDK** and run:
 
 ```powershell
-.\Build-Package.ps1 -Version 0.1.0 -OutputRoot E:\DarnerRelease
+.\Build-Package.ps1 -Version 0.1.1 -OutputRoot E:\DarnerRelease
 ```
 
 This builds the portable EXE, tests a clean package with synthetic data (including
@@ -99,7 +108,7 @@ ZIP, matching source ZIP and `SHA256SUMS.txt`. No upstream source/build is neede
 to build the launcher. Only allowlisted source/scripts and fresh compiler output
 are packaged; personal runtime directories are excluded.
 
-Publish all four assets together from the matching source tag `darner-v0.1.0`.
+Publish all four assets together from the matching source tag `darner-v0.1.1`.
 Mark experimental releases as pre-releases. The dedicated GitHub Actions workflow
 builds the package and creates a **draft** release for review. Draft releases are
 not offered by OTA. No external build/upload is performed by running the launcher.

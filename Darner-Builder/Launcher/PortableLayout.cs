@@ -41,6 +41,7 @@ internal static class PortableLayout
 
     internal static bool EnsureProject()
     {
+        using var migrationGuard = new FileStream(Config + ".move-lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
         if (File.Exists(Config))
         {
             var configured = JsonSerializer.Deserialize<ProjectLocation>(File.ReadAllText(Config)) ?? throw new IOException("Invalid project location.");

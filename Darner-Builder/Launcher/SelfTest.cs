@@ -44,6 +44,12 @@ internal static class SelfTest
             Check(buffer.Drain(2001).Count <= 2001, "Output buffer must stay bounded.");
             using var form = new LauncherForm(false);
             form.Show(); Application.DoEvents();
+            form.ShowFolderSettings();
+            Check(form.FolderControlsEditable, "Folder controls must be editable inside the main launcher.");
+            form.PreviewUpdateState("building");
+            Check(!form.FolderControlsEditable, "Folder changes must be blocked during active tasks.");
+            form.PreviewUpdateState("current");
+            Check(form.FolderControlsEditable, "Folder controls must return after active tasks.");
             var cancellation = form.VerifyPreloadCancellation();
             var watch = Stopwatch.StartNew();
             while (!cancellation.IsCompleted && watch.Elapsed < TimeSpan.FromSeconds(15)) { Application.DoEvents(); Thread.Sleep(10); }

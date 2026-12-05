@@ -1,4 +1,4 @@
-param([string]$Version='0.1.0',[string]$OutputRoot=(Join-Path $PSScriptRoot 'artifacts'),[string]$Dotnet='dotnet')
+param([string]$Version='0.1.1',[string]$OutputRoot=(Join-Path $PSScriptRoot 'artifacts'),[string]$Dotnet='dotnet')
 $ErrorActionPreference='Stop'
 if ($Version -notmatch '^\d+\.\d+\.\d+$') {throw 'Use a three-part numeric version.'}
 $root=$PSScriptRoot
@@ -33,6 +33,8 @@ $sources+=@(Get-ChildItem -LiteralPath (Join-Path $root 'Support\Darner') -File 
 $sources+=@(Get-ChildItem -LiteralPath $notices -File | ForEach-Object {'Support/runtime-notices/'+$_.Name})
 $sources+=@(Get-ChildItem -LiteralPath (Join-Path $root 'Support\licenses') -File | ForEach-Object {'Support/licenses/'+$_.Name})
 $sources+=@('tests/Test-LauncherReplacement.ps1')
+$sources+=@('tests/Test-ProjectMove.ps1')
+$sources+=@('docs/images/launcher.png','docs/images/first-time-setup.png')
 foreach ($file in $sources) {
     $item=Get-Item -LiteralPath (Join-Path $root $file) -Force
     if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {throw "Release input must not be a link: $file"}
@@ -57,10 +59,18 @@ if (-not $process.WaitForExit(60000)) { $process.Kill($true); throw 'Clean packa
 if ($process.ExitCode -ne 0) {throw (Get-Content -LiteralPath (Join-Path $test 'verification.txt') -Raw)}
 Copy-Item -LiteralPath (Join-Path $test 'verification.txt') -Destination (Join-Path $OutputRoot 'verification.txt')
 & (Join-Path $root 'tests\Test-LauncherReplacement.ps1') -OutputRoot $work
+$migrationReport=@(& (Join-Path $root 'tests\Test-ProjectMove.ps1') -OutputRoot $work)
+$migrationReport | Write-Output
+$migrationReport | Where-Object {$_ -like 'PASS:*'} | Add-Content -LiteralPath (Join-Path $OutputRoot 'verification.txt')
 $folder=Join-Path $work 'portable-folder'
 New-Item -ItemType Directory -Path $folder -Force | Out-Null
 Copy-Item -LiteralPath $binary -Destination $folder
 foreach ($name in @('README.md','LICENSE','THIRD_PARTY_NOTICES.md')) {Copy-Item -LiteralPath (Join-Path $root $name) -Destination $folder}
+foreach ($file in $sources | Where-Object {$_ -like 'docs/*'}) {
+    $target=Join-Path $folder $file
+    New-Item -ItemType Directory -Path (Split-Path -Parent $target) -Force | Out-Null
+    Copy-Item -LiteralPath (Join-Path $root $file) -Destination $target
+}
 foreach ($file in $sources | Where-Object {$_ -like 'Support/*'}) {
     $relative=$file.Substring(8)
     $target=Join-Path $folder "Support\$Version\$relative"

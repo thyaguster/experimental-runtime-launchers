@@ -75,7 +75,8 @@ internal static class Program
             if (args.Length >= 4) form.Size = new Size(int.Parse(args[2]), int.Parse(args[3]));
             form.Show();
             Application.DoEvents();
-            if (args.Length == 5 && args[4] != "scroll") { form.PreviewUpdateState(args[4]); Application.DoEvents(); }
+            if (args.Length == 5 && args[4] != "scroll" && args[4] != "folders") { form.PreviewUpdateState(args[4]); Application.DoEvents(); }
+            if (args.Length == 5 && args[4] == "folders") { form.PreviewFolderSettings(); Application.DoEvents(); }
             if (args.Length == 5 && args[4] == "scroll")
             {
                 var split = form.Controls.OfType<SplitContainer>().Single();
@@ -313,7 +314,7 @@ internal sealed class LauncherForm : Form
         var hint = new Label { Text = "Unofficial experimental builder. Downloads Darner source and builds it locally.\nNo game files or engine binaries are included. Run one task or game at a time.", AutoSize = true, ForeColor = Color.FromArgb(244, 199, 126), Margin = new Padding(0, 0, 0, 16) };
         layout.Controls.Add(hint);
         layout.Controls.Add(PathRow("GAME EXECUTABLE", game, "Select the game executable"));
-        layout.Controls.Add(PathRow("DARNER PROJECT FOLDER — source, engine, builds and launcher logs", projectFolder, "Choose an empty project folder", true));
+        layout.Controls.Add(PathRow("PROJECT DATA FOLDER — source, builds, shaders, caches and saves", projectFolder, "Choose an empty project folder", true));
         layout.Controls.Add(PathRow("ENGINE — separate TrustNo1 build", engine, "Select darner.exe or the legacy victory.exe"));
         layout.Controls.Add(upstreamDefaults); actions.Add(upstreamDefaults);
         var options = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Fill, Margin = new Padding(0, 8, 0, 8) };
@@ -353,6 +354,7 @@ internal sealed class LauncherForm : Form
         var links = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(0, 8, 0, 0) };
         links.Controls.Add(ActionButton("Open logs / saves", () => { Directory.CreateDirectory(Program.StateDir); Process.Start(new ProcessStartInfo(Path.Combine(ProjectStorage.FindRoot(Program.RuntimeDir), "launcher-data")) { UseShellExecute = true }); return Task.CompletedTask; }));
         links.Controls.Add(ActionButton("Project README", () => { Process.Start(new ProcessStartInfo("https://git.gtahub.st/TrustNo1/Darner#readme") { UseShellExecute = true }); return Task.CompletedTask; }));
+        links.Controls.Add(ActionButton("Folders / paths", () => { ShowFolderSettings(); return Task.CompletedTask; }));
         links.Controls.Add(ActionButton("Check launcher updates", CheckLauncherUpdate));
         launcherUpdateButton = ActionButton("Update launcher", InstallLauncherUpdate, true);
         launcherUpdateButton.Enabled = false;
@@ -460,9 +462,25 @@ internal sealed class LauncherForm : Form
             return Task.CompletedTask;
         });
         panel.Controls.Add(browse, 1, 1);
-        if (field == projectFolder) { browse.Enabled = false; field.ReadOnly = true; actions.Remove(browse); }
+        if (field == projectFolder) panel.Controls.Add(ActionButton("Apply folder", ChangeProjectFolder), 2, 1);
         actions.Add(field);
         return panel;
+    }
+
+    internal void ShowFolderSettings()
+    {
+        var viewport = projectFolder.Parent!.Parent!.Parent as ScrollableControl;
+        viewport?.ScrollControlIntoView(projectFolder.Parent);
+        projectFolder.Focus();
+    }
+
+    internal bool FolderControlsEditable => !projectFolder.ReadOnly && actions.OfType<Button>().Any(b => b.Text == "Apply folder" && b.Enabled);
+    internal void PreviewFolderSettings()
+    {
+        game.Text = @"E:\Games\YourGame\game.exe";
+        projectFolder.Text = @"E:\DarnerData";
+        engine.Text = @"E:\DarnerData\Engine\versions\your-build\darner.exe";
+        ShowFolderSettings();
     }
 
     Button ActionButton(string text, Func<Task> action, bool primary = false)
@@ -474,9 +492,10 @@ internal sealed class LauncherForm : Form
             "Warm used pipelines" => Color.FromArgb(173, 141, 222),
             "Build engine" => Color.FromArgb(222, 170, 83),
             "Stop" => Color.FromArgb(222, 103, 113),
+            "Folders / paths" => Color.FromArgb(79, 156, 226),
             _ => button.BackColor
         };
-        if (text is "Preload shaders + play" or "Warm used pipelines" or "Build engine" or "Stop") button.ForeColor = Color.FromArgb(15, 23, 33);
+        if (text is "Preload shaders + play" or "Warm used pipelines" or "Build engine" or "Stop" or "Folders / paths") button.ForeColor = Color.FromArgb(15, 23, 33);
         button.FlatAppearance.MouseOverBackColor = ControlPaint.Light(button.BackColor, .15f);
         button.FlatAppearance.MouseDownBackColor = ControlPaint.Dark(button.BackColor, .1f);
         button.FlatAppearance.BorderSize = 0;
@@ -650,10 +669,15 @@ internal sealed class LauncherForm : Form
 
     Task ChangeProjectFolder()
     {
-        _ = ProjectStorage.ChangeCommand(Program.Root, projectFolder.Text.Trim());
+        if (busy) return Task.CompletedTask;
+        if (!Path.IsPathFullyQualified(projectFolder.Text.Trim())) throw new InvalidOperationException("Choose an absolute project data folder.");
+        var destination = Path.GetFullPath(projectFolder.Text.Trim());
+        var old = ProjectStorage.FindRoot(Program.StateDir);
+        if (Path.TrimEndingDirectorySeparator(destination).Equals(Path.TrimEndingDirectorySeparator(old), StringComparison.OrdinalIgnoreCase)) { Write("This project data folder is already selected."); return Task.CompletedTask; }
+        if (MessageBox.Show(this, "Move this project's source, installed engines, compiler files, caches, logs and saves?\n\nFrom: " + old + "\nTo: " + destination + "\n\nChoose an empty destination. Same-drive moves avoid a second full copy. Cross-drive copies are verified before the old data is removed. The launcher will close and reopen when finished.", "Move project data", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return Task.CompletedTask;
         Current().Save();
         var start = new ProcessStartInfo("powershell.exe") { WorkingDirectory = Program.Root, UseShellExecute = false, CreateNoWindow = true };
-        foreach (var arg in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(Program.Root, "Move-ProjectData.ps1"), "-ProjectRoot", Program.Root, "-Destination", Path.GetFullPath(projectFolder.Text.Trim()), "-LauncherId", Environment.ProcessId.ToString() }) start.ArgumentList.Add(arg);
+        foreach (var arg in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(Program.Root, "Move-ProjectData.ps1"), "-ProjectRoot", Program.Root, "-Destination", destination, "-LauncherExe", Environment.ProcessPath!, "-LauncherId", Environment.ProcessId.ToString(), "-StartTicks", Process.GetCurrentProcess().StartTime.ToUniversalTime().Ticks.ToString() }) start.ArgumentList.Add(arg);
         Process.Start(start);
         Close();
         return Task.CompletedTask;
@@ -838,7 +862,7 @@ internal sealed class LauncherForm : Form
     {
         busy = value;
         foreach (var control in actions)
-            if (control is TextBox field) field.ReadOnly = value || field == projectFolder;
+            if (control is TextBox field) field.ReadOnly = value;
             else control.Enabled = !value;
         RefreshEngineControls();
         RefreshUpdateStatus();
