@@ -38,5 +38,16 @@ foreach ($copy in @($false,$true)) {
     try {& $script -ProjectRoot $project -Destination (Join-Path $fixture 'refused-link-move') -LauncherExe (Join-Path $fixture 'Darner Builder.exe') -NoRestart -NonInteractive} catch {$refused=$true}
     if (-not $refused -or [IO.File]::ReadAllText((Join-Path $outside 'keep.txt')) -ne 'keep unrelated') {throw 'A linked directory escaped migration boundaries.'}
     [IO.Directory]::Delete($link)
+    $nativeFolder=Join-Path $dest 'Engine\guard-fixture'; New-Item -ItemType Directory -Path $nativeFolder -Force | Out-Null
+    $native=Join-Path $nativeFolder 'darner.exe'; $nativeSource=Join-Path $fixture 'guard.cs'
+    [IO.File]::WriteAllText($nativeSource,'class Guard { static void Main() { System.Threading.Thread.Sleep(30000); } }')
+    & (Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe') /nologo /target:winexe /platform:x64 ("/out:"+$native) $nativeSource
+    if ($LASTEXITCODE -ne 0) {throw 'Cannot compile active-project guard fixture.'}
+    $worker=Start-Process -FilePath $native -PassThru -WindowStyle Hidden
+    try {
+        $refused=$false
+        try {& $script -ProjectRoot $project -Destination (Join-Path $fixture 'active-move') -LauncherExe (Join-Path $fixture 'Darner Builder.exe') -NoRestart -NonInteractive} catch {$refused=$true}
+        if (-not $refused -or -not (Test-Path -LiteralPath $dest)) {throw 'An active project engine did not block migration.'}
+    } finally {if (-not $worker.HasExited) {$worker.Kill()}; $worker.Dispose()}
     Write-Output "PASS: project move (verified copy=$copy), caches/saves/settings preserved, config/link switch, occupied destination refused."
 }

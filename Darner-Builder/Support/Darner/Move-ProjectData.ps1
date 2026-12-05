@@ -44,8 +44,8 @@ try {
     $location=$originalConfig | ConvertFrom-Json
     $old=[IO.Path]::GetFullPath([IO.Path]::Combine($base,[string]$location.DataRoot)).TrimEnd('\')
     foreach ($native in Get-CimInstance Win32_Process -Filter "Name='darner.exe'") {
-        foreach ($engineRoot in @((Join-Path $old 'Engine')+'\',(Join-Path $ProjectRoot 'Engine')+'\')) {
-            if ($native.ExecutablePath -and $native.ExecutablePath.StartsWith($engineRoot,[StringComparison]::OrdinalIgnoreCase)) {throw 'Close this Darner project''s game/preparation before moving its data.'}
+        foreach ($engineRoot in @((Join-Path $old 'Engine'),(Join-Path $ProjectRoot 'Engine'))) {
+            if ($native.ExecutablePath -and $native.ExecutablePath.StartsWith($engineRoot+'\',[StringComparison]::OrdinalIgnoreCase)) {throw 'Close this Darner project''s game/preparation before moving its data.'}
         }
     }
     foreach ($path in @($old,$Destination)) {
