@@ -6,6 +6,16 @@ download. No game content, Darner engine binary, shader cache, console SDK or
 preinstalled compiler is included. Experimental: successful builds do not imply
 playable gameplay.
 
+## Screenshots
+
+The main launcher, with separate Darner engine and GitHub launcher updates:
+
+![Darner Builder launcher](docs/images/launcher.png)
+
+First-time setup lets you choose the project data folder on any drive:
+
+![First-time setup with game EXE and project data folder selection](docs/images/first-time-setup.png)
+
 ## Install
 
 1. Download `darner-builder-VERSION-win-x64.exe` from this repository's Releases,

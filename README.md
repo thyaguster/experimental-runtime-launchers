@@ -13,6 +13,10 @@ an empty project data folder on any drive, check **Prerequisites**, then select
 **Restore source** and **Build engine**. No .NET installation is needed to open
 the launcher; native Darner builds require the developer tools listed in setup.
 
+![Darner Builder launcher with native preload, build and GitHub update controls](Darner-Builder/docs/images/launcher.png)
+
+[View first-time setup and more screenshots](Darner-Builder/README.md#screenshots).
+
 ## Install on Windows x64
 
 **[Download the launcher ZIP (about 191 MB)](https://github.com/thyaguster/experimental-runtime-launchers/releases/download/v0.1.0-alpha.3/experimental-runtime-launchers-0.1.0-alpha.3-win-x64.zip)** · **[Open the release page](https://github.com/thyaguster/experimental-runtime-launchers/releases/tag/v0.1.0-alpha.3)** · [All releases](https://github.com/thyaguster/experimental-runtime-launchers/releases)
